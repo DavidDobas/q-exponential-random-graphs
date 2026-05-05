@@ -1,4 +1,5 @@
 import numpy as np
+from tqdm import tqdm
 
 def annd(graph, mode="all"):
     if mode=="all":
@@ -49,3 +50,35 @@ def average_property_over_degree_graphwise(degrees, property_values, max_degree=
 
 def mean_clustering_ensemble(ensemble):
     return np.nanmean([np.nanmean(clustering_coeff(g)) for g in ensemble])
+
+
+def compute_annd_per_degree(ensemble, mode="out"):
+    """Average ANND per degree bin across all graphs in the ensemble."""
+    degrees = [graph.degree(mode=mode) for graph in tqdm(ensemble)]
+    max_degree = np.max(degrees)
+    annd_values = [annd(graph, mode=mode) for graph in tqdm(ensemble)]
+    return average_property_over_degree(degrees, annd_values, max_degree)
+
+
+def compute_clustering_per_degree(ensemble):
+    """Average clustering coefficient per degree bin across all graphs."""
+    degrees = [graph.degree(mode="all") for graph in tqdm(ensemble)]
+    max_degree = np.max(degrees)
+    clustering_coeffs = [clustering_coeff(graph) for graph in tqdm(ensemble)]
+    return average_property_over_degree(degrees, clustering_coeffs, max_degree)
+
+
+def compute_annd_per_degree_graphwise(ensemble, mode="out"):
+    """Graph-wise average ANND per degree bin (mean of per-graph means)."""
+    degrees = [graph.degree(mode=mode) for graph in tqdm(ensemble)]
+    max_degree = np.max(degrees)
+    annd_values = [annd(graph, mode=mode) for graph in tqdm(ensemble)]
+    return average_property_over_degree_graphwise(degrees, annd_values, max_degree)
+
+
+def compute_clustering_per_degree_graphwise(ensemble):
+    """Graph-wise average clustering per degree bin (mean of per-graph means)."""
+    degrees = [graph.degree(mode="all") for graph in tqdm(ensemble)]
+    max_degree = np.max(degrees)
+    clustering_coeffs = [clustering_coeff(graph) for graph in tqdm(ensemble)]
+    return average_property_over_degree_graphwise(degrees, clustering_coeffs, max_degree)

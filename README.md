@@ -1,6 +1,6 @@
 # q-Exponential Random Graphs
 
-Reference implementation for **q-Exponential Random Graphs: higher-order networks from simple constraints** — enabling full reproduction of figures, experiments, and analytical results presented in the thesis.
+Reference implementation for the paper **q-Exponential Random Graphs: higher-order networks from simple constraints** — enabling full reproduction of figures, experiments, and analytical results presented.
 
 The codebase covers:
 
@@ -76,15 +76,13 @@ The notebook `results.ipynb` reproduces all figures and experiments from the the
 
 ```
 src/
-├── general_model.py                  # Abstract base class for MCMC models
-├── metropolis.py                     # Generic Metropolis–Hastings sampler
-├── qexp.py                           # QExp model + fast JIT Metropolis steps
-├── qexp_1dim.py                      # 1-dimensional (bitstring) q-exponential model
-├── hamiltonians.py                   # Graph Hamiltonians (ER, configuration model)
+├── mcmc.py                           # JIT primitives + QExpSampler (ER & configuration model)
 ├── ensemble_generators.py            # High-level ensemble generation functions
-├── shannonian_models.py              # Shannon (q=1) reference ensembles
+├── fitting.py                        # Binary-search Lagrange shift fitting + compute_or_load helper
+├── cache.py                          # Pickle and .npz caching utilities
 ├── network_properties.py             # ANND, clustering, degree averaging
 ├── saddle_point_equation_solvers.py  # Fixed-point finders, phase-transition detection
+├── shannonian_models.py              # Shannon (q=1) reference ensembles
 └── _mcmc_step.cpp                    # Optional pybind11 C++ acceleration
 results.ipynb                         # Reproduces all thesis figures
 pyproject.toml                        # uv/pip project metadata

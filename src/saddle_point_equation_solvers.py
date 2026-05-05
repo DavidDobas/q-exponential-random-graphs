@@ -1,5 +1,6 @@
 import numpy as np
 from scipy import optimize
+from scipy.optimize import fsolve
 
 def find_fixed_points(f, x_min, x_max, n_samples=1000):
     """
@@ -160,6 +161,65 @@ def find_critical_thetas(local_maxima_arr, global_maxima, thetas):
             return theta_lower, thetas[i], theta_upper
     
     return theta_lower, np.nan, theta_upper
+
+def find_saddle_point_solutions(saddle_point_eq, theta_values, theta_crit=4.3994):
+    """Find the two solutions of a saddle point equation for a range of theta values.
+
+    Parameters
+    ----------
+    saddle_point_eq : callable
+        Function ``f(c, theta)`` whose root in c is sought.
+    theta_values : array-like
+        Values of theta to solve for.
+    theta_crit : float
+        Threshold below which no solutions exist.  Defaults to 4.3994.
+
+    Returns
+    -------
+    numpy.ndarray of shape (len(theta_values), 2)
+        Each row is [lower_solution, upper_solution], or [nan, nan] if none found.
+    """
+    solutions = []
+    for theta in theta_values:
+        if theta <= theta_crit:
+            solutions.append([np.nan, np.nan])
+            continue
+        try:
+            sol1 = fsolve(lambda c: saddle_point_eq(c, theta), 1e-15)[0]
+            sol2 = fsolve(lambda c: saddle_point_eq(c, theta), 0.4)[0]
+            if 0 < sol1 < 1 and 0 < sol2 < 1:
+                solutions.append([min(sol1, sol2), max(sol1, sol2)])
+            else:
+                solutions.append([np.nan, np.nan])
+        except Exception:
+            solutions.append([np.nan, np.nan])
+    return np.array(solutions)
+
+
+def find_c(saddle_point_equation_q, theta, N, q):
+    """Find c solving saddle_point_equation_q(c, theta, N, q) = 0.
+
+    Parameters
+    ----------
+    saddle_point_equation_q : callable
+        Function ``f(c, theta, N, q)`` to find root of.
+    theta, N, q : float
+        Model parameters.
+
+    Returns
+    -------
+    float
+        Root c in (0, 1).
+    """
+    result = optimize.root_scalar(
+        lambda c: saddle_point_equation_q(c, theta, N, q),
+        bracket=[1e-10, 1 - 1e-10],
+        method='brentq',
+    )
+    if result.converged:
+        return result.root
+    raise RuntimeError("Root finding did not converge")
+
 
 def find_spinodal_indices(local_maxima_arr):
     """

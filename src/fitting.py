@@ -136,8 +136,8 @@ def compute_or_load(avg_deg, r, thetas, num_nodes, num_samples, initial_edges, s
         shift, converged = fit_qexp_shift_fast(
             density, r, thetas, num_nodes,
             num_samples=num_samples,
-            shift_min=-1,
-            shift_max=10,
+            shift_min=1,
+            shift_max=3.5,
             initial_num_edges=initial_edges,
             precision=1e-4,
             progress_bar=True,
